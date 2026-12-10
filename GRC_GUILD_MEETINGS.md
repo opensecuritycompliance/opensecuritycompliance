@@ -37,8 +37,8 @@ The Guild defines its core goals as being:
 
 ## Schedule
 
-### 2026 Upcoming Meetings:
-* Wednesday: October 14th, 11 am – Central Time (CST)
+### 2027 Upcoming Meetings:
+* Wednesday: January 13th, 11 am – Central Time (CST)
 
 ## Contact Us!
 
