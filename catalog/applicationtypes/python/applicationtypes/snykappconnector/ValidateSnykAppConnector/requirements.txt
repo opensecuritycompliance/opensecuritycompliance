@@ -6,5 +6,5 @@ azure-mgmt-resource==21.2.1
 jmespath==1.0.1
 minio==7.2.18
 paramiko==4.0.0
-requests==2.32.5
+requests==2.33
 xmltodict==1.0.2
