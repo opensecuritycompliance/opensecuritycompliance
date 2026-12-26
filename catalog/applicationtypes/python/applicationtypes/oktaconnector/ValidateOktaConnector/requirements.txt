@@ -9,6 +9,6 @@ jmespath==1.0.1
 flatdict==4.0.0
 okta==2.9.13
 minio==7.2.18
-paramiko==4.0.0
-requests==2.32.5
+paramiko==5.0.0
+requests==2.33.0
 xmltodict==1.0.2
