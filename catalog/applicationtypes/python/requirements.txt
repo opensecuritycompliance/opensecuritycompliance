@@ -7,7 +7,7 @@ PyYAML==6.0.3
 azure-mgmt-resource==21.2.1
 azure-identity==1.25.1
 azure-mgmt-compute==37.1.0
-paramiko==4.0.0
+paramiko==5.0.0
 boto3==1.42.30
 flatdict==4.0.0
 okta==2.9.13
