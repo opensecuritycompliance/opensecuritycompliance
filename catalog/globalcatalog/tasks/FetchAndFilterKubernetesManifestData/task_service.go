@@ -338,7 +338,7 @@ func (inst *TaskInstance) runKubernetesCommand(jumphostObj jumphost.Kubernetes, 
 			return newCmdOutput, invalidResource, err
 		}
 
-		return newCmdOutput, invalidResource, fmt.Errorf(cmdOutput)
+		return newCmdOutput, invalidResource, fmt.Errorf("%s", cmdOutput)
 
 	}
 	if !strings.Contains(cmdOutput, "items: []") {

@@ -17,7 +17,7 @@ func (inst *TaskInstance) GetAWSConfigRuleEvaluationDetailsNew(inputs *UserInput
 		Region: inputs.Region}
 	err = awsConnector.ValidateStruct(inputs)
 	if err != nil {
-		errorDetails = append(errorDetails, awsconnector.ErrorVO{Error: fmt.Sprintf("Error in input validation: " + err.Error())})
+		errorDetails = append(errorDetails, awsconnector.ErrorVO{Error: "Error in input validation: " + err.Error()})
 	}
 
 	var outputRuleDetails []FinalOutput
@@ -80,7 +80,7 @@ func (inst *TaskInstance) GetAWSConfigRuleEvaluationDetailsNew(inputs *UserInput
 		AWSConfigRuleEvaluationStatusWithTimeStamp := fmt.Sprintf("%v-%v%v", "AWSConfigRuleStatus", uuid.New().String(), ".json")
 		outputs.AWSConfigRuleEvaluationStatusJSON, err = storage.UploadJSONFile(AWSConfigRuleEvaluationStatusWithTimeStamp, outputRuleDetails, inst.SystemInputs)
 		if err != nil {
-			return fmt.Errorf("Failed to upload aws config rule evaluation detail report  to minio: %v" + err.Error())
+			return fmt.Errorf("Failed to upload aws config rule evaluation detail report  to minio: %v", err)
 		}
 	}
 
@@ -89,7 +89,7 @@ func (inst *TaskInstance) GetAWSConfigRuleEvaluationDetailsNew(inputs *UserInput
 		AWSConfigRulesListWithTimeStamp := fmt.Sprintf("%v-%v%v", "AWSConfigRulesList", uuid.New().String(), ".json")
 		outputs.AWSConfigRulesJSON, err = storage.UploadJSONFile(AWSConfigRulesListWithTimeStamp, outputConfigRulesList, inst.SystemInputs)
 		if err != nil {
-			return fmt.Errorf("Failed to upload aws config rules list to minio: %v" + err.Error())
+			return fmt.Errorf("Failed to upload aws config rules list to minio: %v", err)
 		}
 	}
 
@@ -98,7 +98,7 @@ func (inst *TaskInstance) GetAWSConfigRuleEvaluationDetailsNew(inputs *UserInput
 		AuditFileWithTimeStamp := fmt.Sprintf("%v-%v%v", "LogFile", uuid.New().String(), ".json")
 		outputs.LogFile, err = storage.UploadJSONFile(AuditFileWithTimeStamp, errorDetails, inst.SystemInputs)
 		if err != nil {
-			return fmt.Errorf("Failed to upload log file to minio: %v" + err.Error())
+			return fmt.Errorf("Failed to upload log file to minio: %v", err)
 		}
 	}
 
@@ -106,7 +106,7 @@ func (inst *TaskInstance) GetAWSConfigRuleEvaluationDetailsNew(inputs *UserInput
 	if len(outputRuleDetails) > 0 {
 		outputs.MetaDataFile, err = inst.uploadFieldMetaFile(outputRuleDetails, awsConnector)
 		if err != nil {
-			return fmt.Errorf("Failed to upload meta file to minio: %v" + err.Error())
+			return fmt.Errorf("Failed to upload meta file to minio: %v", err)
 		}
 	}
 
