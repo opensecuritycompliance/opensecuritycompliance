@@ -1,12 +1,11 @@
 package oktaconnector
 
 import (
-	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
-
-	"github.com/okta/okta-sdk-golang/v2/okta"
+	"time"
 )
 
 type APIKey struct {
@@ -23,58 +22,50 @@ type OktaConnector struct {
 	Ipv4Address            string                  `json:"ipv4Address" yaml:"ipv4Address"`
 	Ipv6Address            string                  `json:"ipv6Address" yaml:"ipv6Address"`
 	UserDefinedCredentials *UserDefinedCredentials `json:"userDefinedCredentials" yaml:"userDefinedCredentials"`
-	Client                 *okta.Client
 }
 
 func (thisObj *OktaConnector) Validate() (bool, error) {
-	err := thisObj.createNewClient()
-	if err != nil {
-		return false, err
+	if strings.Contains(thisObj.AppURL, "-admin") {
+		return false, errors.New("your Okta domain should not contain -admin. You can copy your domain from the Okta Developer Console. Follow these instructions to find it: https://developer.okta.com/docs/guides/find-your-domain/overview")
 	}
 
-	_, _, err = thisObj.Client.User.GetUser(context.Background(), "me")
+	if thisObj.UserDefinedCredentials == nil {
+		return false, errors.New("Invalid Credentials: APIKey is empty")
+	}
+
+	if msg := thisObj.UserDefinedCredentials.APIKey.ValidateAttributes(); msg != "" {
+		return false, errors.New(msg)
+	}
+
+	// the API token must never be sent over plain HTTP
+	if !strings.HasPrefix(thisObj.AppURL, "https://") {
+		return false, errors.New("Invalid AppURL")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, strings.TrimRight(thisObj.AppURL, "/")+"/api/v1/users/me", nil)
 	if err != nil {
-		return false, thisObj.getOktaErrorMsg(err)
+		return false, errors.New("Invalid AppURL")
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Authorization", "SSWS "+thisObj.UserDefinedCredentials.APIKey.APIKey)
+
+	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		if strings.Contains(err.Error(), "no such host") {
+			return false, errors.New("Invalid AppURL")
+		}
+		return false, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusUnauthorized {
+		return false, errors.New("Invalid URL/APIKey. Please check.")
+	}
+	if resp.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("Okta validation failed: %s", resp.Status)
 	}
 
 	return true, nil
-}
-
-func (thisObj *OktaConnector) createNewClient() error {
-	if strings.Contains(thisObj.AppURL, "-admin") {
-		return errors.New("your Okta domain should not contain -admin. You can copy your domain from the Okta Developer Console. Follow these instructions to find it: https://developer.okta.com/docs/guides/find-your-domain/overview")
-	}
-
-	err := thisObj.UserDefinedCredentials.APIKey.ValidateAttributes()
-	if err != "" {
-		return errors.New(err)
-	}
-
-	if thisObj.Client == nil {
-		_, client, err := okta.NewClient(context.Background(), okta.WithOrgUrl(thisObj.AppURL), okta.WithToken(thisObj.UserDefinedCredentials.APIKey.APIKey))
-		if err != nil {
-			return err
-		}
-		thisObj.Client = client
-	}
-
-	return nil
-}
-
-func (thisObj *OktaConnector) getOktaErrorMsg(err error) error {
-	if err != nil {
-		if strings.Contains(err.Error(), "no such host") {
-			return errors.New("Invalid AppURL")
-		} else if oktaErr, ok := err.(*okta.Error); ok {
-			if strings.Contains(oktaErr.ErrorSummary, "Invalid token provided") {
-				return errors.New("Invalid URL/APIKey. Please check.")
-			}
-			return errors.New(oktaErr.Error())
-		} else {
-			return err
-		}
-	}
-	return nil
 }
 
 func (apikey *APIKey) ValidateAttributes() string {
